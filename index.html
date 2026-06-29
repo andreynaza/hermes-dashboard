@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hermes Dashboard - Central de Agentes</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0f0f14;
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 240px;
+            height: 100vh;
+            background: #1a1a24;
+            border-right: 1px solid #2d2d3a;
+            padding: 1.5rem 1rem;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+            padding: 0.5rem;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .logo-text {
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 0.25rem;
+            color: #94a3b8;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: #2d2d3a;
+            color: #fff;
+        }
+
+        .nav-item.active {
+            background: linear-gradient(135deg, rgba(59,130,246,0.2), rgba(139,92,246,0.2));
+            border-left: 3px solid #3b82f6;
+        }
+
+        /* Main */
+        .main {
+            margin-left: 240px;
+            padding: 2rem;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+        }
+
+        .btn {
+            padding: 0.6rem 1.25rem;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(59,130,246,0.3);
+        }
+
+        /* Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: #1a1a24;
+            border: 1px solid #2d2d3a;
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+
+        .stat-card .label {
+            color: #94a3b8;
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card .value {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .stat-card .change {
+            font-size: 0.8rem;
+            margin-top: 0.25rem;
+        }
+
+        .change.positive { color: #22c55e; }
+        .change.negative { color: #ef4444; }
+
+        /* Cards */
+        .card {
+            background: #1a1a24;
+            border: 1px solid #2d2d3a;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        /* Agent List */
+        .agent-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .agent-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem;
+            background: #0f0f14;
+            border-radius: 8px;
+            border: 1px solid #2d2d3a;
+        }
+
+        .agent-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .agent-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        .agent-name {
+            font-weight: 600;
+        }
+
+        .agent-client {
+            font-size: 0.8rem;
+            color: #94a3b8;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-online {
+            background: rgba(34,197,94,0.15);
+            color: #22c55e;
+        }
+
+        .status-offline {
+            background: rgba(239,68,68,0.15);
+            color: #ef4444;
+        }
+
+        .status-pending {
+            background: rgba(234,179,8,0.15);
+            color: #eab308;
+        }
+
+        /* Cost Table */
+        .cost-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .cost-table th, .cost-table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #2d2d3a;
+        }
+
+        .cost-table th {
+            color: #94a3b8;
+            font-weight: 500;
+            font-size: 0.85rem;
+        }
+
+        .cost-table td {
+            font-size: 0.9rem;
+        }
+
+        /* Task Form */
+        .task-form {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .task-form select, .task-form textarea, .task-form input {
+            background: #0f0f14;
+            border: 1px solid #2d2d3a;
+            border-radius: 8px;
+            padding: 0.75rem;
+            color: #e2e8f0;
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        .task-form select:focus, .task-form textarea:focus {
+            border-color: #3b82f6;
+        }
+
+        .task-form textarea {
+            flex: 1;
+            min-height: 60px;
+            resize: vertical;
+        }
+
+        /* Task List */
+        .task-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem;
+            background: #0f0f14;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+        }
+
+        .task-status {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .task-status.done { background: #22c55e; }
+        .task-status.pending { background: #eab308; }
+        .task-status.running { background: #3b82f6; animation: pulse 1.5s infinite; }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .task-text {
+            flex: 1;
+            font-size: 0.9rem;
+        }
+
+        .task-time {
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            .main { margin-left: 0; padding: 1rem; }
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">🧠</div>
+            <span class="logo-text">Hermes</span>
+        </div>
+        <div class="nav-item active">📊 Dashboard</div>
+        <div class="nav-item">🤖 Agentes</div>
+        <div class="nav-item">📋 Tarefas</div>
+        <div class="nav-item">💰 Custos</div>
+        <div class="nav-item">📈 Relatórios</div>
+        <div class="nav-item">⚙️ Configurações</div>
+    </nav>
+
+    <main class="main">
+        <div class="header">
+            <h1>Dashboard</h1>
+            <button class="btn btn-primary">+ Novo Cliente</button>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="label">Total de Clientes</div>
+                <div class="value">0</div>
+                <div class="change positive">Comece adicionando seu primeiro cliente</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Agentes Ativos</div>
+                <div class="value">1</div>
+                <div class="change positive">Byte (você) está online</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Custo Mensal</div>
+                <div class="value">R$0</div>
+                <div class="change">Sem clientes ainda</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Receita Projetada</div>
+                <div class="value">R$0</div>
+                <div class="change">R$500/mês por cliente</div>
+            </div>
+        </div>
+
+        <!-- Agentes -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">🤖 Agentes</span>
+                <span class="status-badge status-online">1 online</span>
+            </div>
+            <div class="agent-list">
+                <div class="agent-item">
+                    <div class="agent-info">
+                        <div class="agent-avatar" style="background: linear-gradient(135deg, #3b82f6, #8b5cf6);">🧠</div>
+                        <div>
+                            <div class="agent-name">Byte</div>
+                            <div class="agent-client">Central de Comando</div>
+                        </div>
+                    </div>
+                    <span class="status-badge status-online">● Online</span>
+                </div>
+                <!-- Agentes de clientes aparecerão aqui -->
+            </div>
+        </div>
+
+        <!-- Tarefas -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">📋 Enviar Tarefa</span>
+            </div>
+            <div class="task-form">
+                <select>
+                    <option>Selecione um agente...</option>
+                    <option>Byte (Central)</option>
+                </select>
+                <textarea placeholder="Descreva a tarefa..."></textarea>
+                <button class="btn btn-primary">Enviar</button>
+            </div>
+        </div>
+
+        <!-- Custos -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">💰 Projeção de Custos</span>
+            </div>
+            <table class="cost-table">
+                <thead>
+                    <tr>
+                        <th>Cliente</th>
+                        <th>VPS</th>
+                        <th>APIs IA</th>
+                        <th>Total/mês</th>
+                        <th>Receita</th>
+                        <th>Lucro</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>1 cliente</td>
+                        <td>R$35</td>
+                        <td>R$100</td>
+                        <td><strong>R$135</strong></td>
+                        <td>R$500</td>
+                        <td class="change positive">R$365</td>
+                    </tr>
+                    <tr>
+                        <td>3 clientes</td>
+                        <td>R$105</td>
+                        <td>R$300</td>
+                        <td><strong>R$405</strong></td>
+                        <td>R$1.500</td>
+                        <td class="change positive">R$1.095</td>
+                    </tr>
+                    <tr>
+                        <td>5 clientes</td>
+                        <td>R$175</td>
+                        <td>R$500</td>
+                        <td><strong>R$675</strong></td>
+                        <td>R$2.500</td>
+                        <td class="change positive">R$1.825</td>
+                    </tr>
+                    <tr>
+                        <td>10 clientes</td>
+                        <td>R$350</td>
+                        <td>R$1.000</td>
+                        <td><strong>R$1.350</strong></td>
+                        <td>R$5.000</td>
+                        <td class="change positive">R$3.650</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <script>
+        // Navegação
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function() {
+                document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Enviar tarefa (demo)
+        document.querySelector('.task-form .btn-primary').addEventListener('click', function() {
+            const select = document.querySelector('.task-form select');
+            const textarea = document.querySelector('.task-form textarea');
+            if (textarea.value && select.value !== 'Selecione um agente...') {
+                alert('Tarefa enviada para ' + select.value + ':\n' + textarea.value);
+                textarea.value = '';
+            } else {
+                alert('Selecione um agente e descreva a tarefa.');
+            }
+        });
+    </script>
+</body>
+</html>
